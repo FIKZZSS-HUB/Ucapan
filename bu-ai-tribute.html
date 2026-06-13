@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Untuk Bu AI — dari Fikri</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:     #2D1B4E;
+      --accent: #D4507A;
+      --gold:   #E8B84B;
+      --mauve:  #8B5E83;
+      --cream:  #FDF6EC;
+    }
+
+    html, body {
+      width: 100%; height: 100%;
+      font-family: 'DM Sans', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ══════════════════════════════
+       HALAMAN 1 — ENVELOPE SCREEN
+    ══════════════════════════════ */
+    #envelope-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse at 40% 30%, #3D1F6E 0%, #1A0A30 60%, #0D0520 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    #envelope-screen.hide {
+      opacity: 0;
+      transform: scale(1.08);
+      pointer-events: none;
+    }
+
+    /* floating stars */
+    .star-bg {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .star {
+      position: absolute;
+      width: 2px; height: 2px;
+      border-radius: 50%;
+      background: white;
+      animation: twinkle ease-in-out infinite;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity: 0.1; transform: scale(1); }
+      50%      { opacity: 1;   transform: scale(1.5); }
+    }
+
+    /* hint text above */
+    .envelope-hint {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(253,246,236,0.45);
+      margin-bottom: 2.5rem;
+      animation: fadeUp 1.2s 0.5s ease both;
+    }
+
+    /* ── ENVELOPE WRAPPER ── */
+    .envelope-wrap {
+      position: relative;
+      width: 320px;
+      animation: fadeUp 1.2s 0.3s ease both;
+      cursor: pointer;
+      filter: drop-shadow(0 30px 60px rgba(212,80,122,0.35));
+      transition: filter 0.3s;
+    }
+    .envelope-wrap:hover { filter: drop-shadow(0 40px 80px rgba(212,80,122,0.6)); }
+
+    /* envelope body */
+    .env-body {
+      width: 320px;
+      height: 210px;
+      background: linear-gradient(160deg, #E8D5C4 0%, #F5E6D3 40%, #EDD8C0 100%);
+      border-radius: 8px 8px 12px 12px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    }
+
+    /* envelope inside shadow lines */
+    .env-body::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(135deg, rgba(0,0,0,0.06) 0%, transparent 40%),
+        linear-gradient(225deg, rgba(0,0,0,0.06) 0%, transparent 40%);
+    }
+
+    /* bottom triangle flap */
+    .env-bottom {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-bottom: 110px solid #D4B896;
+    }
+
+    /* left triangle */
+    .env-left {
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 0;
+      border-bottom: 105px solid #C8A882;
+      border-right: 155px solid transparent;
+    }
+
+    /* right triangle */
+    .env-right {
+      position: absolute;
+      bottom: 0; right: 0;
+      height: 0;
+      border-bottom: 105px solid #C8A882;
+      border-left: 155px solid transparent;
+    }
+
+    /* top flap */
+    .env-flap {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-top: 115px solid #DDCAB0;
+      transform-origin: top center;
+      transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+      z-index: 2;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.15));
+    }
+
+    /* flap open */
+    .envelope-wrap.open .env-flap {
+      transform: rotateX(180deg);
+    }
+
+    /* letter peeking out */
+    .env-letter {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(0);
+      width: 270px;
+      height: 160px;
+      background: linear-gradient(160deg, #fff9f0, #fff5e8);
+      border-radius: 6px;
+      box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+      z-index: 1;
+      transition: transform 0.7s 0.3s cubic-bezier(0.34,1.56,0.64,1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .envelope-wrap.open .env-letter {
+      transform: translateX(-50%) translateY(-80px);
+    }
+    .env-letter-line {
+      width: 160px; height: 6px;
+      background: rgba(212,80,122,0.15);
+      border-radius: 3px;
+      margin: 3px 0;
+    }
+    .env-letter-line:first-child { width: 100px; }
+    .env-letter-line:last-child  { width: 120px; }
+
+    /* ── HEART BUTTON ── */
+    .heart-btn {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 72px; height: 72px;
+      background: linear-gradient(135deg, #D4507A, #8B5E83);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 0 8px rgba(212,80,122,0.15), 0 0 0 16px rgba(212,80,122,0.07);
+      animation: heartPulse 1.8s ease-in-out infinite;
+      z-index: 3;
+      cursor: pointer;
+      transition: transform 0.15s;
+      border: none;
+    }
+    .heart-btn:hover { transform: translate(-50%,-50%) scale(1.12); }
+    .heart-btn:active { transform: translate(-50%,-50%) scale(0.93); }
+    @keyframes heartPulse {
+      0%,100% { box-shadow: 0 0 0 8px rgba(212,80,122,0.15), 0 0 0 16px rgba(212,80,122,0.07); }
+      50%      { box-shadow: 0 0 0 14px rgba(212,80,122,0.2), 0 0 0 26px rgba(212,80,122,0.08); }
+    }
+
+    /* label bawah envelope */
+    .envelope-label {
+      margin-top: 2.2rem;
+      text-align: center;
+      animation: fadeUp 1.2s 0.8s ease both;
+    }
+    .envelope-label .to {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(253,246,236,0.4);
+      margin-bottom: 0.3rem;
+    }
+    .envelope-label .name {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: var(--gold);
+    }
+    .envelope-label .from {
+      font-size: 0.75rem;
+      color: rgba(253,246,236,0.35);
+      margin-top: 0.2rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* click hint pulse */
+    .click-hint {
+      margin-top: 1.4rem;
+      font-size: 0.72rem;
+      color: rgba(253,246,236,0.4);
+      letter-spacing: 0.1em;
+      animation: fadeUp 1.2s 1.2s ease both, blinkHint 2s 2s ease-in-out infinite;
+    }
+    @keyframes blinkHint { 0%,100%{opacity:0.4} 50%{opacity:1} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+    /* ══════════════════════════════
+       HALAMAN 2 — CONTENT
+    ══════════════════════════════ */
+    #content-screen {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s 0.5s ease;
+      background: radial-gradient(ellipse at 40% 0%, #3D1F6E 0%, #1A0A30 70%);
+      min-height: 100vh;
+      color: var(--cream);
+    }
+    #content-screen.show {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ribbon */
+    .ribbon {
+      position: fixed; top:0; left:0; right:0; height:3px; z-index:100;
+      background: linear-gradient(90deg, var(--accent), var(--gold), var(--mauve), var(--accent));
+      background-size: 200%;
+      animation: ribbonMove 3s linear infinite;
+    }
+    @keyframes ribbonMove { from{background-position:0%} to{background-position:200%} }
+
+    #progress-bar {
+      position: fixed; top:3px; left:0; height:3px;
+      background: rgba(255,255,255,0.35); z-index:101;
+      transition: width 0.1s;
+    }
+
+    canvas#stars { position:fixed; inset:0; z-index:0; pointer-events:none; }
+
+    .orb {
+      position:fixed; border-radius:50%; filter:blur(90px); opacity:0.12;
+      pointer-events:none; z-index:0;
+      animation: orbFloat ease-in-out infinite;
+    }
+    @keyframes orbFloat { 0%,100%{transform:translate(0,0)} 50%{transform:translate(30px,-40px)} }
+
+    .cursor-glow {
+      position:fixed; width:280px; height:280px; border-radius:50%;
+      background: radial-gradient(circle, rgba(212,80,122,0.12) 0%, transparent 70%);
+      pointer-events:none; z-index:2; transform:translate(-50%,-50%);
+    }
+
+    /* HERO */
+    .hero {
+      position:relative; z-index:10; min-height:100vh;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      text-align:center; padding:2rem;
+    }
+    .hero-badge {
+      display:inline-block;
+      background:linear-gradient(135deg,var(--accent),var(--mauve));
+      color:white; font-size:0.72rem; letter-spacing:0.18em; text-transform:uppercase;
+      padding:0.45rem 1.4rem; border-radius:99px; margin-bottom:2rem;
+      animation: fadeUp 1s ease both;
+    }
+    .hero-title {
+      font-family:'Playfair Display',serif; font-size:clamp(3.5rem,10vw,8rem);
+      font-weight:900; line-height:1;
+      background: linear-gradient(135deg,#fff 30%,var(--gold) 60%,var(--accent) 100%);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+      animation: fadeUp 1s 0.15s ease both;
+      filter: drop-shadow(0 0 40px rgba(212,80,122,0.4));
+    }
+    .hero-sub {
+      font-family:'Dancing Script',cursive; font-size:clamp(1.2rem,3vw,2rem);
+      color:var(--gold); margin-top:0.8rem; animation: fadeUp 1s 0.3s ease both;
+    }
+    .hero-desc {
+      max-width:580px; margin:1.8rem auto 0; font-size:1rem; line-height:1.85;
+      color:rgba(253,246,236,0.7); animation: fadeUp 1s 0.45s ease both;
+    }
+    .scroll-hint {
+      position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+      font-size:0.72rem; letter-spacing:0.1em; color:rgba(255,255,255,0.3);
+      display:flex; flex-direction:column; align-items:center; gap:0.4rem;
+      animation: bounceY 2s ease-in-out infinite, fadeUp 1s 1s ease both;
+    }
+    .scroll-hint svg { width:18px; opacity:0.35; }
+    @keyframes bounceY { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(8px)} }
+
+    /* SECTION */
+    .section { position:relative; z-index:10; padding:5rem 1.5rem; max-width:960px; margin:0 auto; }
+    .eyebrow { font-size:0.72rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent); margin-bottom:0.7rem; }
+    .sec-title { font-family:'Playfair Display',serif; font-size:clamp(1.9rem,5vw,3rem); font-weight:700; line-height:1.2; margin-bottom:2.5rem; }
+
+    /* BIG QUOTE */
+    .big-quote {
+      position:relative; z-index:10; text-align:center; padding:5rem 2rem;
+      background:linear-gradient(135deg,rgba(212,80,122,0.1),rgba(139,94,131,0.08));
+      border-top:1px solid rgba(255,255,255,0.06); border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+    .big-quote p { font-family:'Playfair Display',serif; font-size:clamp(1.2rem,2.8vw,2.1rem); font-style:italic; line-height:1.7; max-width:720px; margin:0 auto 1.2rem; }
+    .big-quote cite { font-size:0.8rem; letter-spacing:0.12em; color:var(--accent); text-transform:uppercase; }
+
+    /* QUOTES GRID */
+    .quotes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(265px,1fr)); gap:1.4rem; }
+    .quote-card {
+      background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+      border-radius:20px; padding:2rem; position:relative; overflow:hidden;
+      opacity:0; transform:translateY(28px);
+      transition:transform 0.3s,box-shadow 0.3s,background 0.3s,border-color 0.3s;
+    }
+    .quote-card::before {
+      content:'"'; position:absolute; top:-0.5rem; left:1rem;
+      font-family:'Playfair Display',serif; font-size:6rem; line-height:1;
+      color:var(--accent); opacity:0.1; pointer-events:none;
+    }
+    .quote-card:hover { transform:translateY(-7px) scale(1.02); background:rgba(212,80,122,0.07); border-color:rgba(212,80,122,0.28); box-shadow:0 18px 50px rgba(212,80,122,0.18); }
+    .quote-card.visible { animation:cardIn 0.65s ease forwards; }
+    @keyframes cardIn { to{opacity:1;transform:translateY(0)} }
+    .q-icon { font-size:1.5rem; margin-bottom:0.9rem; }
+    .q-text { font-family:'Playfair Display',serif; font-size:0.98rem; font-style:italic; line-height:1.75; color:var(--cream); margin-bottom:0.9rem; }
+    .q-label { font-size:0.7rem; letter-spacing:0.1em; color:var(--gold); text-transform:uppercase; }
+
+    /* TRAITS */
+    .traits-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:1.1rem; }
+    .trait {
+      background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);
+      border-radius:16px; padding:1.5rem 1.3rem;
+      display:flex; align-items:flex-start; gap:1rem;
+      opacity:0; transform:translateX(-18px);
+      transition:background 0.3s,border-color 0.3s,transform 0.3s;
+    }
+    .trait.visible { animation:traitIn 0.55s ease forwards; }
+    @keyframes traitIn { to{opacity:1;transform:translateX(0)} }
+    .trait:hover { transform:translateX(6px); background:rgba(107,158,130,0.08); border-color:rgba(107,158,130,0.25); }
+    .t-emoji { font-size:1.7rem; flex-shrink:0; }
+    .t-title { font-weight:600; margin-bottom:0.2rem; font-size:0.95rem; }
+    .t-desc { font-size:0.83rem; color:rgba(253,246,236,0.58); line-height:1.5; }
+
+    /* LETTER */
+    .letter-box { background:rgba(255,255,255,0.03); border:1px solid rgba(232,184,75,0.18); border-radius:24px; padding:2.8rem; }
+    .letter-text { font-family:'Playfair Display',serif; font-size:1.02rem; line-height:2; color:rgba(253,246,236,0.85); }
+    .letter-text p { margin-bottom:1.3rem; }
+    .letter-sign { font-family:'Dancing Script',cursive; font-size:1.7rem; color:var(--gold); margin-top:1.5rem; }
+
+    /* POEM */
+    .poem-box { background:linear-gradient(145deg,rgba(45,27,78,0.5),rgba(139,94,131,0.1)); border:1px solid rgba(139,94,131,0.22); border-radius:24px; padding:3rem; text-align:center; }
+    .poem-line { font-family:'Playfair Display',serif; font-size:clamp(0.92rem,2vw,1.15rem); line-height:2.4; color:rgba(253,246,236,0.85); opacity:0; transform:translateY(10px); transition:opacity 0.6s ease,transform 0.6s ease; }
+    .poem-line.visible { opacity:1; transform:translateY(0); }
+    .poem-line strong { color:var(--gold); }
+
+    /* WISH */
+    .wish-zone { text-align:center; position:relative; z-index:10; padding:5rem 1.5rem; }
+    .wish-btn {
+      padding:1rem 2.8rem; border-radius:99px;
+      background:linear-gradient(135deg,var(--accent),var(--mauve));
+      color:white; font-family:'DM Sans',sans-serif; font-size:1.05rem; font-weight:600;
+      border:none; cursor:pointer;
+      box-shadow:0 8px 40px rgba(212,80,122,0.35);
+      transition:transform 0.2s,box-shadow 0.2s;
+    }
+    .wish-btn:hover { transform:translateY(-3px) scale(1.04); box-shadow:0 16px 60px rgba(212,80,122,0.5); }
+    .wish-btn:active { transform:scale(0.96); }
+    .wish-display { margin-top:2rem; min-height:80px; display:flex; align-items:center; justify-content:center; }
+    .wish-text { font-family:'Dancing Script',cursive; font-size:clamp(1.3rem,4vw,2rem); color:var(--gold); opacity:0; transform:scale(0.85); transition:opacity 0.5s,transform 0.5s; text-align:center; max-width:600px; }
+    .wish-text.show { opacity:1; transform:scale(1); }
+
+    /* FOOTER */
+    footer { position:relative; z-index:10; text-align:center; padding:4rem 1.5rem; border-top:1px solid rgba(255,255,255,0.06); }
+    .f-heart { font-size:2.5rem; animation:heartbeat 1.4s ease-in-out infinite; display:block; }
+    @keyframes heartbeat { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+    .f-name { font-family:'Dancing Script',cursive; font-size:2.2rem; color:var(--accent); margin:0.5rem 0; }
+    .f-small { font-size:0.76rem; color:rgba(255,255,255,0.28); letter-spacing:0.1em; }
+
+    /* CONFETTI */
+    .conf { position:fixed; width:10px; height:10px; top:-10px; opacity:0; z-index:9999; pointer-events:none; animation:confFall linear forwards; border-radius:2px; }
+    @keyframes confFall { 0%{opacity:1;transform:translateY(0) rotate(0deg)} 100%{opacity:0;transform:translateY(110vh) rotate(720deg)} }
+
+    @media(max-width:580px){
+      .envelope-wrap { width:270px; }
+      .env-body { width:270px; height:180px; }
+      .env-bottom { border-left-width:135px; border-right-width:135px; border-bottom-width:95px; }
+      .env-left { border-right-width:130px; border-bottom-width:90px; }
+      .env-right { border-left-width:130px; border-bottom-width:90px; }
+      .env-flap { border-left-width:135px; border-right-width:135px; border-top-width:100px; }
+      .env-letter { width:230px; }
+      .letter-box{padding:1.8rem 1.2rem}
+      .poem-box{padding:2rem 1rem}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     HALAMAN 1 — AMPLOP
+══════════════════════════════════ -->
+<div id="envelope-screen">
+  <div class="star-bg" id="star-bg"></div>
+
+  <p class="envelope-hint">✦ Sebuah Surat Spesial Menantimu ✦</p>
+
+  <div class="envelope-wrap" id="envelope-wrap">
+    <div class="env-body">
+      <div class="env-flap"></div>
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-bottom"></div>
+      <div class="env-letter">
+        <div class="env-letter-line"></div>
+        <div class="env-letter-line"></div>
+        <div class="env-letter-line"></div>
+        <div class="env-letter-line"></div>
+      </div>
+      <button class="heart-btn" id="heart-btn" aria-label="Buka surat">💝</button>
+    </div>
+  </div>
+
+  <div class="envelope-label">
+    <div class="to">Kepada Yth.</div>
+    <div class="name">Bu AI</div>
+    <div class="from">dari Fikri, muridmu tercinta</div>
+  </div>
+  <p class="click-hint">✦ Klik tanda hati untuk membuka ✦</p>
+</div>
+
+<!-- ══════════════════════════════════
+     HALAMAN 2 — KONTEN
+══════════════════════════════════ -->
+<div id="content-screen">
+  <div class="ribbon"></div>
+  <div id="progress-bar"></div>
+  <canvas id="stars"></canvas>
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+  <div class="orb" style="width:500px;height:500px;background:#D4507A;top:5%;left:-12%;animation-duration:12s;"></div>
+  <div class="orb" style="width:380px;height:380px;background:#8B5E83;bottom:15%;right:-10%;animation-duration:16s;animation-delay:-5s;"></div>
+  <div class="orb" style="width:260px;height:260px;background:#E8B84B;top:45%;left:38%;animation-duration:10s;animation-delay:-3s;"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">✦ Dari Fikri — Dengan Segenap Rasa Hormat & Cinta ✦</div>
+    <h1 class="hero-title">Bu AI</h1>
+    <p class="hero-sub">Sang Pelita dalam Kegelapan, Bintang di Langit Pendidikan</p>
+    <p class="hero-desc">Sebuah persembahan kata-kata tulus dari hati Fikri yang pernah Beliau bentuk, kenangan yang tak lekang oleh waktu, dan rasa terima kasih yang tak terhingga untuk guru yang telah menerangi jalan Fikri.</p>
+    <div class="scroll-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+      Gulir ke bawah
+    </div>
+  </section>
+
+  <div class="big-quote">
+    <p>"Seorang guru bukan hanya seseorang yang mengajarkan ilmu — ia adalah seseorang yang menyentuh jiwa, menggerakkan hati, dan meninggalkan jejak tak terhapus di setiap sudut kehidupan muridnya."</p>
+    <cite>— Untuk Bu AI, dari Fikri Selamanya</cite>
+  </div>
+
+  <div class="section">
+    <p class="eyebrow">✦ Kata-Kata dari Hati Fikri</p>
+    <h2 class="sec-title">Apa yang Beliau Ajarkan<br/>Tak Akan Pernah Terlupakan</h2>
+    <div class="quotes-grid" id="quotes-grid"></div>
+  </div>
+
+  <div class="big-quote">
+    <p>"Bu AI mengajarkan Fikri bahwa ilmu yang sejati bukan hanya tentang angka dan huruf, melainkan tentang keberanian untuk bermimpi, ketekunan untuk berjuang, dan kerendahan hati untuk terus belajar sepanjang hayat."</p>
+    <cite>— Kenangan Abadi Fikri</cite>
+  </div>
+
+  <div class="section">
+    <p class="eyebrow">✦ Sosok Luar Biasa</p>
+    <h2 class="sec-title">Sifat-Sifat Mulia Bu AI<br/>yang Fikri Kagumi</h2>
+    <div class="traits-grid" id="traits-grid"></div>
+  </div>
+
+  <div class="section">
+    <p class="eyebrow">✦ Surat Cinta dari Fikri</p>
+    <h2 class="sec-title">Surat Terbuka untuk Bu AI</h2>
+    <div class="letter-box">
+      <div class="letter-text">
+        <p>Bu AI yang Fikri hormati dan Fikri kasihi,</p>
+        <p>Ada kata-kata yang terlalu besar untuk diucapkan secara langsung — terlalu dalam untuk sekadar disampaikan dalam percakapan biasa. Maka Fikri menulisnya di sini, dengan sepenuh hati, dengan segala kejujuran yang Fikri miliki.</p>
+        <p>Ibu datang ke dalam kehidupan Fikri bukan sekadar sebagai pengajar. Ibu hadir sebagai cahaya di saat Fikri kebingungan, sebagai tangan yang mengulur saat Fikri hampir menyerah, sebagai suara yang terus mengingatkan bahwa Fikri mampu — bahkan ketika Fikri sendiri tidak percaya pada diri Fikri.</p>
+        <p>Fikri masih ingat bagaimana Ibu selalu punya cara untuk membuat hal-hal yang rumit menjadi sederhana. Bagaimana Ibu tidak pernah menyerah pada Fikri, meskipun Fikri sering kali membuat Ibu harus bekerja dua kali lipat lebih keras.</p>
+        <p>Ibu mengajarkan Fikri tentang disiplin, tetapi bukan dengan ketakutan — melainkan dengan keteladanan. Ibu menunjukkan kepada Fikri bahwa menjadi seorang yang berilmu artinya juga menjadi seorang yang rendah hati, yang terus tumbuh, yang tidak berhenti belajar bahkan dari hal-hal terkecil sekalipun.</p>
+        <p>Di setiap pencapaian yang Fikri raih, nama Ibu selalu ada di sana — bukan tertulis di piala atau sertifikat, tetapi terukir dalam cara Fikri berpikir, dalam cara Fikri bersikap, dalam nilai-nilai yang Fikri pegang teguh hingga hari ini.</p>
+        <p>Jika ada satu hal yang ingin Fikri sampaikan dengan paling sungguh-sungguh: <strong style="color:var(--gold)">keberadaan Ibu dalam hidup Fikri adalah salah satu anugerah terbesar yang pernah Fikri terima.</strong> Dan Fikri bersyukur setiap hari bahwa jalan hidup Fikri membawa Fikri ke ruang kelas Ibu.</p>
+        <p>Semoga Ibu selalu sehat, selalu bahagia, dan selalu tahu betapa besar dampak kebaikan Ibu bagi dunia ini.</p>
+        <p>Dengan cinta yang tak terhingga dan hormat yang sedalam-dalamnya,</p>
+      </div>
+      <div class="letter-sign">Fikri ❤️</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <p class="eyebrow">✦ Untaian Puisi dari Fikri</p>
+    <h2 class="sec-title">Puisi untuk Bu AI</h2>
+    <div class="poem-box" id="poem-box"></div>
+  </div>
+
+  <div class="wish-zone">
+    <p class="eyebrow" style="margin-bottom:1rem;">✦ Doa dari Fikri</p>
+    <h2 class="sec-title" style="text-align:center;margin-bottom:2rem;">Tekan untuk Mengirimkan<br/>Doa Terbaik Fikri</h2>
+    <button class="wish-btn" id="wish-btn">💖 Kirim Doa untuk Bu AI</button>
+    <div class="wish-display"><p class="wish-text" id="wish-text"></p></div>
+  </div>
+
+  <div class="big-quote">
+    <p>"Di antara semua orang yang pernah melintas dalam hidup Fikri, gurulah yang meninggalkan jejak paling dalam — bukan karena ilmu yang diajarkan, melainkan karena ketulusan yang ditanamkan."</p>
+    <cite>— Fikri, yang selalu merindukanmu</cite>
+  </div>
+
+  <footer>
+    <span class="f-heart">💝</span>
+    <div class="f-name">Bu AI</div>
+    <p style="font-family:'Playfair Display',serif;font-style:italic;color:rgba(253,246,236,0.55);margin:0.5rem 0 1.5rem;font-size:0.98rem;">"Guru terbaik bukan yang membuat murid bergantung padanya,<br/>melainkan yang membuat murid mampu berdiri sendiri."</p>
+    <p class="f-small">✦ DIBUAT OLEH FIKRI DENGAN CINTA & HORMAT YANG TAK TERHINGGA ✦</p>
+  </footer>
+</div>
+
+<script>
+/* ── DATA ── */
+const quotes = [
+  {icon:"🌟",text:"Terima kasih, Bu AI, karena telah percaya pada Fikri bahkan ketika Fikri belum mampu mempercayai diri sendiri. Kepercayaan Ibu adalah fondasi keberanian Fikri.",label:"Kepercayaan"},
+  {icon:"📚",text:"Ilmu yang Ibu berikan bukan sekadar angka di papan tulis — ia adalah kompas yang memandu setiap langkah perjalanan hidup Fikri setelahnya.",label:"Ilmu Sejati"},
+  {icon:"💛",text:"Kesabaran Ibu dalam menghadapi Fikri yang penuh kekurangan adalah pelajaran terbesar yang tidak ada di buku manapun.",label:"Kesabaran"},
+  {icon:"🌺",text:"Senyum Ibu di pagi hari adalah motivasi yang Fikri bawa sepanjang hari. Dalam senyum itu tersimpan semangat yang membakar semangat Fikri.",label:"Semangat"},
+  {icon:"🕊️",text:"Bu AI tidak pernah membeda-bedakan Fikri. Ibu melihat potensi dalam diri Fikri, bahkan saat orang lain sudah menyerah. Itulah kebesaran hati Ibu.",label:"Keadilan"},
+  {icon:"⚡",text:"Suara Ibu yang mengajar dengan penuh semangat masih terngiang di telinga Fikri sampai sekarang. Ibu bukan hanya mengajar — Ibu menginspirasi.",label:"Inspirasi"},
+  {icon:"🌙",text:"Di malam-malam saat Fikri hampir menyerah, Fikri teringat kata-kata Ibu: 'Kamu bisa, asal mau berusaha.' Dan Fikri bangkit kembali.",label:"Kekuatan"},
+  {icon:"🎯",text:"Bu AI mengajarkan Fikri bahwa gagal bukan akhir dari segalanya — melainkan awal dari pembelajaran yang lebih dalam.",label:"Ketangguhan"},
+  {icon:"🌹",text:"Tidak ada kata 'terlambat' dalam kamus Ibu untuk mendukung Fikri. Ibu hadir kapanpun Fikri membutuhkan, dengan hati yang selalu terbuka.",label:"Ketulusan"},
+  {icon:"🦋",text:"Di tangan Ibu, Fikri bukan sekadar murid — Fikri adalah seseorang yang disiapkan untuk mengubah dunia. Dan Fikri tidak akan menyia-nyiakan kepercayaan itu.",label:"Harapan"},
+  {icon:"🎓",text:"Ibu mengajarkan Fikri cara berpikir, bukan hanya cara mengingat. Dan itulah perbedaan antara seorang guru biasa dengan seorang guru yang luar biasa.",label:"Kebijaksanaan"},
+  {icon:"💫",text:"Setiap kali Fikri meraih prestasi, Fikri tahu bahwa di baliknya ada doa-doa tulus Ibu yang menjadi angin dalam layar perjalanan Fikri.",label:"Doa & Berkah"},
+];
+
+const traits = [
+  {emoji:"🌼",title:"Sabar Tanpa Batas",desc:"Tidak pernah lelah membimbing Fikri meski harus mengulang berkali-kali, selalu dengan senyum yang sama hangatnya."},
+  {emoji:"🔥",title:"Penuh Semangat",desc:"Membawa energi positif setiap hari, mengubah ruang kelas menjadi tempat yang selalu Fikri nantikan."},
+  {emoji:"💡",title:"Kreatif & Inovatif",desc:"Selalu menemukan cara baru yang lebih menarik untuk menyampaikan ilmu yang kompleks sekalipun."},
+  {emoji:"🤝",title:"Tulus Sepenuh Hati",desc:"Mengajar bukan sekadar pekerjaan — bagi Ibu, ini adalah panggilan jiwa yang dijalani dengan cinta."},
+  {emoji:"🏆",title:"Mendorong Berprestasi",desc:"Tidak membiarkan Fikri tertinggal, selalu mendorong hingga batas potensi terbaik Fikri."},
+  {emoji:"🌊",title:"Tenang di Badai",desc:"Di saat Fikri panik menjelang ujian, ketenangan Ibu menjadi pelabuhan yang menenangkan."},
+  {emoji:"📖",title:"Tak Henti Belajar",desc:"Mengajarkan kepada Fikri bahwa seorang pelajar sejati tidak pernah berhenti belajar, apapun usianya."},
+  {emoji:"💖",title:"Menyayangi Murid",desc:"Rasa sayang Ibu kepada Fikri terasa nyata — bukan sekadar kata-kata, melainkan tindakan nyata setiap harinya."},
+];
+
+const poemLines = [
+  "Di sanalah Ibu berdiri, di depan papan tulis yang putih,",
+  "Membawa ilmu dan harapan, menerangi setiap malam Fikri yang gelap.",
+  "","Tangan Ibu yang menulis, mengukir takdir di benak Fikri,",
+  "Suara Ibu yang mengajar, merdu seperti lagu yang tak terlupakan.",
+  "","<strong>Bu AI —</strong> nama itu Fikri ukir di relung terdalam hati,",
+  "Bukan dengan tinta, melainkan dengan rasa syukur yang abadi.",
+  "","Ketika dunia terasa berat dan langkah Fikri terasa gontai,",
+  "Fikri teringat kata-kata Ibu yang selalu memberi arah dan arti.",
+  "","Ibu bukan hanya guru — Ibu adalah orang tua kedua Fikri,",
+  "Yang mendampingi Fikri tumbuh, yang merayakan kemenangan Fikri.",
+  "","Semoga setiap kebaikan yang Ibu taburkan kembali padanya,",
+  "<strong>Semoga Bu AI senantiasa dilindungi, dibahagiakan, dan dicintai.</strong>",
+  "","Dari Fikri — murid yang menyimpan namamu di hati,",
+  "Untuk selamanya. ✨",
+];
+
+const wishes = [
+  "🌺 Semoga Bu AI selalu sehat, bahagia, dan penuh berkah dalam setiap langkahnya!",
+  "⭐ Terima kasih Bu AI! Jasamu tak terhingga, namamu abadi di hati Fikri!",
+  "🌟 Semoga setiap ilmu yang Bu AI ajarkan menjadi amal jariyah yang mengalir selamanya!",
+  "💛 Bu AI adalah pahlawan tanpa tanda jasa yang Fikri kenang sepanjang hayat!",
+  "🎓 Semoga Bu AI selalu diberi kekuatan untuk terus menerangi generasi penerus bangsa!",
+  "🌹 Doa Fikri selalu menyertai Bu AI — guru terbaik yang pernah Fikri miliki!",
+  "✨ Semoga ketulusan Bu AI dibalas dengan kebahagiaan yang berlipat ganda!",
+  "💫 Bu AI, terima kasih telah menjadikan Fikri lebih dari yang Fikri bayangkan!",
+  "🦋 Semoga Bu AI senantiasa dikelilingi oleh orang-orang yang mencintainya!",
+  "🕊️ Kedamaian dan kebahagiaan selalu hadir dalam kehidupan Bu AI yang luar biasa!",
+];
+
+/* ── BINTANG di envelope screen ── */
+const starBg = document.getElementById('star-bg');
+for(let i=0;i<80;i++){
+  const s=document.createElement('div');
+  s.className='star';
+  s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${Math.random()*2+1}px;height:${Math.random()*2+1}px;animation-duration:${Math.random()*3+2}s;animation-delay:${Math.random()*3}s;`;
+  starBg.appendChild(s);
+}
+
+/* ── OPEN ENVELOPE ── */
+let opened = false;
+document.getElementById('heart-btn').addEventListener('click', function(e){
+  e.stopPropagation();
+  if(opened) return;
+  opened = true;
+
+  // animasi amplop terbuka
+  const wrap = document.getElementById('envelope-wrap');
+  wrap.classList.add('open');
+
+  // tembak confetti dulu
+  shootConfetti();
+
+  // setelah 1.2s, fade out envelope screen, fade in content
+  setTimeout(() => {
+    document.getElementById('envelope-screen').classList.add('hide');
+    const cs = document.getElementById('content-screen');
+    cs.style.display = 'block';
+    setTimeout(() => cs.classList.add('show'), 50);
+    initContent();
+  }, 1200);
+});
+
+/* ── BUILD CONTENT ── */
+function initContent(){
+  // quotes
+  const grid = document.getElementById('quotes-grid');
+  quotes.forEach((q,i)=>{
+    const c=document.createElement('div'); c.className='quote-card';
+    c.style.animationDelay=(i%4)*0.1+'s';
+    c.innerHTML=`<div class="q-icon">${q.icon}</div><p class="q-text">${q.text}</p><span class="q-label">${q.label}</span>`;
+    grid.appendChild(c);
+  });
+
+  // traits
+  const tg=document.getElementById('traits-grid');
+  traits.forEach((t,i)=>{
+    const el=document.createElement('div'); el.className='trait';
+    el.style.animationDelay=i*0.08+'s';
+    el.innerHTML=`<div class="t-emoji">${t.emoji}</div><div><div class="t-title">${t.title}</div><div class="t-desc">${t.desc}</div></div>`;
+    tg.appendChild(el);
+  });
+
+  // poem
+  const pb=document.getElementById('poem-box');
+  poemLines.forEach((line,i)=>{
+    const el=document.createElement('div'); el.className='poem-line';
+    el.style.transitionDelay=i*0.04+'s';
+    el.innerHTML=line===''?'&nbsp;':line;
+    pb.appendChild(el);
+  });
+
+  // observer
+  const io=new IntersectionObserver(entries=>{
+    entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+  },{threshold:0.1});
+  document.querySelectorAll('.quote-card,.trait,.poem-line').forEach(el=>io.observe(el));
+
+  // stars canvas
+  const canvas=document.getElementById('stars');
+  const ctx=canvas.getContext('2d');
+  let stars=[];
+  function resize(){ canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+    stars=Array.from({length:150},()=>({x:Math.random()*canvas.width,y:Math.random()*canvas.height,r:Math.random()*1.4+0.3,speed:Math.random()*0.007+0.003,phase:Math.random()*Math.PI*2}));
+  }
+  function draw(t){ ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const s of stars){ const a=0.3+0.7*Math.abs(Math.sin(t*s.speed+s.phase)); ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fillStyle=`rgba(255,255,255,${a})`; ctx.fill(); }
+  }
+  resize(); window.addEventListener('resize',resize);
+  (function loop(t){draw(t/1000);requestAnimationFrame(loop);})(0);
+
+  // cursor glow
+  const gl=document.getElementById('cursor-glow');
+  document.addEventListener('mousemove',e=>{gl.style.left=e.clientX+'px';gl.style.top=e.clientY+'px';});
+
+  // progress
+  const pb2=document.getElementById('progress-bar');
+  window.addEventListener('scroll',()=>{pb2.style.width=(window.scrollY/(document.body.scrollHeight-window.innerHeight)*100)+'%';});
+
+  // particles
+  setInterval(()=>{
+    const p=document.createElement('div'); p.className='conf';
+    const cols=['#D4507A','#E8B84B','#8B5E83','#6B9E82','#fff','#F5D0DE'];
+    const size=Math.random()*6+3;
+    p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}vw;background:${cols[Math.floor(Math.random()*cols.length)]};animation:none;position:fixed;border-radius:50%;pointer-events:none;z-index:1;animation:floatUp ${Math.random()*8+6}s linear ${Math.random()*3}s infinite;opacity:0;`;
+    p.style.animation=`floatUp ${Math.random()*8+6}s linear infinite`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),14000);
+  },800);
+
+  // wish
+  let wi=0;
+  document.getElementById('wish-btn').addEventListener('click',()=>{
+    const txt=document.getElementById('wish-text');
+    txt.classList.remove('show');
+    setTimeout(()=>{txt.textContent=wishes[wi%wishes.length];wi++;txt.classList.add('show');},200);
+    shootConfetti();
+  });
+}
+
+/* ── CONFETTI ── */
+function shootConfetti(){
+  const cols=['#D4507A','#E8B84B','#8B5E83','#6B9E82','#fff','#F5D0DE'];
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div'); c.className='conf';
+    c.style.cssText=`left:${Math.random()*100}vw;background:${cols[Math.floor(Math.random()*cols.length)]};animation-duration:${Math.random()*2+1.5}s;animation-delay:${Math.random()*0.6}s;border-radius:${Math.random()>0.5?'50%':'2px'};`;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),4000);
+  }
+}
+
+/* floating particles style */
+const style=document.createElement('style');
+style.textContent=`@keyframes floatUp{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:0.8}90%{opacity:0.4}100%{transform:translateY(-20vh) scale(1.2);opacity:0}}`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
